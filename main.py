@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, request
 from flask_bootstrap import Bootstrap5
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -25,6 +25,8 @@ This will install the packages from the requirements.txt for this project.
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '8BYkEfBA6O6donzWlSihBXox7C0sKR6b'
 Bootstrap5(app)
+ckeditor = CKEditor(app)
+app.config['CKEDITOR_PKG_TYPE'] = 'basic'
 
 # CREATE DATABASE
 class Base(DeclarativeBase):
@@ -43,6 +45,15 @@ class BlogPost(db.Model):
     body: Mapped[str] = mapped_column(Text, nullable=False)
     author: Mapped[str] = mapped_column(String(250), nullable=False)
     img_url: Mapped[str] = mapped_column(String(250), nullable=False)
+
+
+class Post_Form(FlaskForm):
+    title = StringField(label='Blog Post Title', validators=[DataRequired()])
+    subtitle = StringField(label='Subtitle', validators=[DataRequired()])
+    name = StringField(label='Your Name', validators=[DataRequired()])
+    URL = StringField(label='Blog Image URL', validators=[DataRequired()])
+    body = CKEditorField("Blog Content", validators=[DataRequired()])
+    submit = SubmitField('Submit')
 
 
 with app.app_context():
@@ -65,10 +76,27 @@ def show_post(post_id):
 
 
 # TODO: add_new_post() to create a new blog post
-@app.route('/add_post')
-def add_new_post():
 
-    return render_template("make-post.html")
+
+
+@app.route('/add_post', methods=["GET", "POST"])
+def add_new_post():
+    form = Post_Form()
+
+    if form.validate_on_submit():
+        new_post = BlogPost(title=form.title.data,
+                            subtitle=form.subtitle.data,
+                            date=date.today().strftime("%B %d, %Y"),
+                            body=form.body.data,
+                            author=form.name.data,
+                            img_url=form.URL.data)
+
+        db.session.add(new_post)
+        db.session.commit()
+
+        return redirect(url_for('get_all_posts'))
+
+    return render_template("make-post.html", form=form)
 
 # TODO: edit_post() to change an existing blog post
 

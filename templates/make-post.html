@@ -5,6 +5,7 @@
   class="masthead"
   style="background-image: url('../static/assets/img/edit-bg.jpg')"
 >
+  {{ ckeditor.load() }}
   <div class="container position-relative px-4 px-lg-5">
     <div class="row gx-4 gx-lg-5 justify-content-center">
       <div class="col-md-10 col-lg-8 col-xl-7">
@@ -24,6 +25,42 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-8 col-md-10 mx-auto">
+
+        <form action="{{ url_for('add_new_post') }}" method="POST" novalidate>
+
+          {{ form.csrf_token }}
+          <p> {{ form.title.label }} <br> {{ form.title(size=30) }}
+              {% for err in form.title.errors %}
+              <span style="color:red">{{err}}</span>
+              {% endfor %}
+          </p>
+
+          <p> {{ form.subtitle.label }} <br> {{ form.subtitle(size=30) }}
+              {% for err in form.subtitle.errors %}
+              <span style="color:red">{{err}}</span>
+              {% endfor %}
+          </p>
+
+          <p> {{ form.name.label }} <br> {{ form.name(size=30) }}
+              {% for err in form.name.errors %}
+              <span style="color:red">{{err}}</span>
+              {% endfor %}
+          </p>
+          <p> {{ form.URL.label }} <br> {{ form.URL(size=30)}}
+              {% for err in form.URL.errors %}
+              <span style="color:red">{{err}}</span>
+              {% endfor %}
+          </p>
+
+            <p> {{ form.body.label }} <br> {{ form.body }}
+              {% for err in form.body.errors %}
+              <span style="color:red">{{err}}</span>
+              {% endfor %}
+          </p>
+
+          <p>{{form.submit}}</p>
+
+      </form>
         <!-- TODO:-Add CKEditor and render the form here -->
       </div>
     </div>
