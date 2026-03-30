@@ -60,29 +60,25 @@ with app.app_context():
     db.create_all()
 
 
+
 @app.route('/')
 def get_all_posts():
     result = db.session.execute(db.select(BlogPost).order_by(BlogPost.title))
     posts = result.scalars()
-
     return render_template("index.html", all_posts=posts)
+
 
 
 @app.route('/post/<int:post_id>')
 def show_post(post_id):
     requested_post = db.session.execute(db.select(BlogPost).where(BlogPost.id == post_id)).scalar()
-
     return render_template("post.html", post=requested_post)
-
-
-# TODO: add_new_post() to create a new blog post
 
 
 
 @app.route('/add_post', methods=["GET", "POST"])
 def add_new_post():
     form = Post_Form()
-
     if form.validate_on_submit():
         new_post = BlogPost(title=form.title.data,
                             subtitle=form.subtitle.data,
@@ -98,19 +94,52 @@ def add_new_post():
 
     return render_template("make-post.html", form=form)
 
-# TODO: edit_post() to change an existing blog post
 
-# TODO: delete_post() to remove a blog post from the database
 
-# Below is the code from previous lessons. No changes needed.
+@app.route('/edit/<int:post_id>', methods=["GET", "POST"])
+def edit_post(post_id):
+    post = db.get_or_404(BlogPost, post_id)
+    form = Post_Form(title=post.title,
+                        subtitle=post.subtitle,
+                        body=post.body,
+                        name=post.author,
+                        URL=post.img_url)
+
+    if form.validate_on_submit():
+        post.title = form.title.data
+        post.subtitle = form.subtitle.data
+        post.body = form.body.data
+        post.author = form.name.data
+        post.img_url = form.URL.data
+
+        db.session.commit()
+        return redirect(url_for("show_post", post_id=post.id))
+
+    return render_template("make-post.html", id=post_id, form=form)
+
+
+
+@app.route("/delete")
+def delete_post():
+    id = request.args.get("id", type=int)
+    post_to_delete = db.get_or_404(BlogPost, id)
+    db.session.delete(post_to_delete)
+    db.session.commit()
+
+    return redirect(url_for('get_all_posts'))
+
+
+
 @app.route("/about")
 def about():
     return render_template("about.html")
 
 
+
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
+
 
 
 if __name__ == "__main__":
